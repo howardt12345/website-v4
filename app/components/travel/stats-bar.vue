@@ -3,7 +3,7 @@ import type { TravelTrip, TravelCountry, TravelView } from '~/types/travel';
 import { daySpan, tripsForCountry } from '~/composables/travel';
 import { usei18n } from '~/store/i18n.store';
 import { useTravelStore } from '~/store/travel.store';
-import { COUNTRY_SUBDIVISION_META, WORLD_COUNTRY_TOTAL } from '~/utils/travel-geo';
+import { COUNTRY_SUBDIVISION_META } from '~/utils/travel-geo';
 
 interface Props {
   view: TravelView;
@@ -37,7 +37,7 @@ const toStatItem = (value: number, labelKey: string, total?: number): StatItem =
 const stats = computed((): StatItem[] => {
   if (props.view === 'world') {
     return [
-      toStatItem(countries.value.length, 'countries', WORLD_COUNTRY_TOTAL),
+      toStatItem(countries.value.length, 'countries'),
       toStatItem(countries.value.reduce((sum, c) => sum + c.cities.length, 0), 'cities'),
       toStatItem(props.trips.length, 'trips'),
       toStatItem(props.trips.reduce((sum, trip) => sum + daySpan(trip), 0), 'days traveled'),

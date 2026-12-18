@@ -51,9 +51,3 @@ export const COUNTRY_SUBDIVISION_META: Record<string, CountrySubdivisionMeta> = 
   DNK: { total: 5,  label: 'regions' },               // TYPE: Region
   FIN: { total: 19, label: 'regions' },               // TYPE: Region
 };
-
-/**
- * Total number of countries rendered on the world map.
- * Source: worldHigh.features.length (257) minus Antarctica (excluded by the map renderer).
- */
-export const WORLD_COUNTRY_TOTAL = 256;
