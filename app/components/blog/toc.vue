@@ -97,13 +97,10 @@ const scrollToHeading = (id: string) => {
   }
 
   &__label {
-    font-size: rem(11);
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
+    font-size: rem(13);
+    font-weight: 500;
     color: $text-secondary;
-    font-weight: 600;
     margin-bottom: rem(6);
-    opacity: 0.7;
   }
 
 }
@@ -121,11 +118,9 @@ const scrollToHeading = (id: string) => {
   &__summary {
     cursor: pointer;
     padding: rem(12) rem(16);
-    font-size: rem(11);
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
+    font-size: rem(13);
+    font-weight: 500;
     color: $text-secondary;
-    font-weight: 600;
   }
 
   &__list {

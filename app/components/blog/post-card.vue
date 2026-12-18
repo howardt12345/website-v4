@@ -73,9 +73,6 @@ const { currentLanguage } = storeToRefs(usei18n());
   &__cat {
     color: $accent-text;
     font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    font-size: rem(10.5);
   }
 
   &__dot {

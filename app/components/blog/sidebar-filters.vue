@@ -163,13 +163,10 @@ const toggleArchive = (yr: string) => {
   }
 
   &__label {
-    font-size: rem(11);
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
+    font-size: rem(13);
+    font-weight: 500;
     color: $text-secondary;
-    font-weight: 600;
     margin-bottom: rem(6);
-    opacity: 0.7;
   }
 
   &__item {

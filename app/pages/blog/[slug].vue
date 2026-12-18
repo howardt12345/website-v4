@@ -68,15 +68,12 @@ useSeoMeta({
         {{ $t('All posts') }}
       </v-btn>
 
-      <div class="blog-article__eyebrow">
-        <span class="blog-article__eyebrow-line" />
-        {{ catName(post.category) }} · {{ subName(post.category, post.subcategory) }}
-      </div>
-
       <h1 class="blog-article__title">{{ post.title }}</h1>
       <p class="blog-article__excerpt">{{ post.summary }}</p>
 
       <div class="blog-article__meta">
+        <span>{{ catName(post.category) }} · {{ subName(post.category, post.subcategory) }}</span>
+        <span>·</span>
         <span>{{ formatPostDate(post.date, currentLanguage) }}</span>
         <span>·</span>
         <span v-text="$t('{{n}} min read', { n: post.readMins })" />
@@ -154,25 +151,6 @@ useSeoMeta({
     }
   }
 
-  &__eyebrow {
-    display: flex;
-    align-items: center;
-    gap: rem(10);
-    color: $accent-text;
-    font-size: rem(11);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    margin-bottom: rem(16);
-  }
-
-  &__eyebrow-line {
-    display: inline-block;
-    width: rem(22);
-    height: 1px;
-    background: $accent;
-    flex-shrink: 0;
-  }
 
   &__title {
     font-size: clamp(#{rem(32)}, 4.2vw, #{rem(52)});
@@ -303,13 +281,10 @@ useSeoMeta({
   border-top: 1px solid $border-color;
 
   &__label {
-    font-size: rem(11);
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    color: $text-secondary;
-    font-weight: 600;
+    font-size: rem(20);
+    font-weight: 500;
+    color: $text;
     margin-bottom: rem(20);
-    opacity: 0.7;
   }
 
   &__grid {
@@ -353,12 +328,8 @@ useSeoMeta({
   }
 
   &__label {
-    font-size: rem(11);
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
+    font-size: rem(13);
     color: $text-secondary;
-    font-weight: 600;
-    opacity: 0.7;
   }
 
   &__title {

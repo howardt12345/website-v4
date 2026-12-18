@@ -21,14 +21,12 @@ const { currentLanguage } = storeToRefs(usei18n());
     <BlogCoverArt v-if="post.image" :image="post.image" class="featured-card__cover" />
 
     <div class="featured-card__body">
-      <div class="featured-card__eyebrow">{{ $t('Featured') }} · {{ catName(post.category) }}</div>
-
       <h2 class="featured-card__title">{{ post.title }}</h2>
 
       <div class="featured-card__meta">
         <span>{{ formatPostDate(post.date, currentLanguage) }}</span>
         <span v-text="$t('{{n}} min read', { n: post.readMins })" />
-        <span>{{ subName(post.category, post.subcategory) }}</span>
+        <span>{{ catName(post.category) }} · {{ subName(post.category, post.subcategory) }}</span>
       </div>
 
       <p class="featured-card__excerpt">{{ post.summary }}</p>
@@ -86,25 +84,6 @@ const { currentLanguage } = storeToRefs(usei18n());
     justify-content: center;
   }
 
-  &__eyebrow {
-    display: flex;
-    align-items: center;
-    gap: rem(10);
-    font-size: rem(11);
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    color: $accent-text;
-    font-weight: 600;
-
-    &::before {
-      content: '';
-      display: inline-block;
-      width: rem(22);
-      height: 1px;
-      background: $accent;
-      flex-shrink: 0;
-    }
-  }
 
   &__title {
     font-size: clamp(#{rem(28)}, 3vw, #{rem(40)});
