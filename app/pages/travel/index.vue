@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { CityLocation } from '~/types/travel';
 import { daySpan, formatTripRange, formatDayLabel } from '~/composables/travel';
 import { usei18n } from '~/store/i18n.store';
 import { useTravelStore } from '~/store/travel.store';
@@ -30,7 +31,7 @@ const {
   loadError,
 } = storeToRefs(travelStore);
 
-const { navWorld, navCountry, navCity, navTripDayCity, navTrip, pickDay, pickStop, countryByIso3, reload } = travelStore;
+const { navWorld, navCountry, navCity, navTripDayCity, navTrip, pickDay, pickStop, countryByIso3, cityById, reload } = travelStore;
 
 const retryLoad = () => {
   reload();
@@ -44,6 +45,16 @@ const handleCityClick = (loc: { country: string; city: string }) => {
     navCity(loc.country, loc.city);
   }
 };
+
+const hoveredCity = ref<CityLocation | null>(null);
+const hoveredCityPin = computed(() => {
+  if (!hoveredCity.value) return null;
+  const city = cityById(hoveredCity.value.country, hoveredCity.value.city);
+  return city ? { lon: city.lon, lat: city.lat, name: city.name } : null;
+});
+watch(view, () => { hoveredCity.value = null; });
+
+const pickCountryFilter = (iso3: string | null) => (iso3 ? navCountry(iso3) : navWorld());
 
 const i18n = usei18n();
 const { currentLanguage } = storeToRefs(i18n);
@@ -165,9 +176,11 @@ watch(
         <ClientOnly>
           <LazyTravelMap
             v-bind="mapProps"
+            :highlighted-city="hoveredCityPin"
             @country-click="navCountry"
             @place-click="pickStop"
             @city-click="handleCityClick"
+            @city-hover="hoveredCity = $event"
           />
           <template #fallback>
             <div class="travel-stage__map-fallback" aria-hidden="true">
@@ -240,7 +253,10 @@ watch(
       <TravelCitiesOverview
         v-else-if="citiesOverviewProps"
         v-bind="citiesOverviewProps"
+        :highlighted-city="hoveredCity"
         @city-click="navCity"
+        @country-pick="pickCountryFilter"
+        @city-hover="hoveredCity = $event"
       />
     </div>
   </div>

@@ -37,6 +37,7 @@ interface Props {
   cityPins?: CityPin[];
   focusCityPin?: { lon: number; lat: number } | null;
   zoomCountry?: string | null;
+  highlightedCity?: { lon: number; lat: number; name: string } | null;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -51,12 +52,14 @@ const props = withDefaults(defineProps<Props>(), {
   cityPins: () => [],
   focusCityPin: null,
   zoomCountry: null,
+  highlightedCity: null,
 });
 
 const emit = defineEmits<{
   'country-click': [iso3: string];
   'place-click': [index: number];
   'city-click': [loc: { country: string; city: string }];
+  'city-hover': [loc: { country: string; city: string } | null];
 }>();
 
 const { isDark } = storeToRefs(useTheme());
@@ -128,6 +131,7 @@ let overlaySeriesStart = 0;
 let zoomTimer: ReturnType<typeof setTimeout> | null = null;
 let readyTimer: ReturnType<typeof setTimeout> | null = null;
 let wheelHintTimer: ReturnType<typeof setTimeout> | null = null;
+let highlightSeries: am5map.MapPointSeries | null = null;
 const pinHaloTimers: ReturnType<typeof setTimeout>[] = [];
 const clickBoundPolygons = new WeakSet<am5map.MapPolygon>();
 
@@ -356,6 +360,8 @@ const addCityPins = (r: am5.Root, c: am5map.MapChart) => {
 
     container.set('cursorOverStyle', 'pointer');
     container.events.on('click', () => emit('city-click', { country, city: id }));
+    container.events.on('pointerover', () => emit('city-hover', { country, city: id }));
+    container.events.on('pointerout', () => emit('city-hover', null));
 
     return am5.Bullet.new(r, { sprite: container });
   });
@@ -467,6 +473,55 @@ const addPlacePins = (r: am5.Root, c: am5map.MapChart) => {
   }
 };
 
+const createHighlightPinSprite = (r: am5.Root): am5.Container => {
+  const container = am5.Container.new(r, {});
+  const bg = backgroundHex();
+
+  container.children.push(am5.Circle.new(r, {
+    radius: 8,
+    fill: am5.color(accentHex()),
+    stroke: am5.color(bg),
+    strokeWidth: 3,
+  }));
+  container.children.push(am5.Label.new(r, {
+    text: '{name}',
+    populateText: true,
+    fontSize: 12,
+    fontWeight: '600',
+    fill: am5.color(labelFill()),
+    centerX: am5.p50,
+    centerY: am5.p100,
+    y: -12,
+    background: am5.RoundedRectangle.new(r, {
+      fill: am5.color(bg),
+      fillOpacity: 0.9,
+      cornerRadiusTL: 4, cornerRadiusTR: 4, cornerRadiusBL: 4, cornerRadiusBR: 4,
+    }),
+    paddingTop: 3, paddingBottom: 3, paddingLeft: 6, paddingRight: 6,
+  }));
+
+  return container;
+};
+
+const highlightPinData = () =>
+  props.highlightedCity
+    ? [{
+        geometry: { type: 'Point', coordinates: [props.highlightedCity.lon, props.highlightedCity.lat] },
+        name: props.highlightedCity.name,
+      }]
+    : [];
+
+const addHighlightPin = (r: am5.Root, c: am5map.MapChart) => {
+  highlightSeries = c.series.push(am5map.MapPointSeries.new(r, {}));
+  highlightSeries.bullets.push(() => am5.Bullet.new(r, { sprite: createHighlightPinSprite(r) }));
+  highlightSeries.data.setAll(highlightPinData());
+};
+
+const syncHighlightPin = () => {
+  if (!highlightSeries || highlightSeries.isDisposed()) return;
+  highlightSeries.data.setAll(highlightPinData());
+};
+
 const clearOverlays = () => {
   if (!chart) return;
   pinHaloTimers.forEach(clearTimeout);
@@ -481,6 +536,7 @@ const addOverlays = (r: am5.Root, c: am5map.MapChart) => {
   addActiveDayPath(r, c);
   addCityPins(r, c);
   addPlacePins(r, c);
+  addHighlightPin(r, c);
 };
 
 const rebuildOverlays = () => {
@@ -682,6 +738,7 @@ watch(
   rebuildOverlays,
 );
 watch(() => props.zoomCountry, applyZoom);
+watch(() => props.highlightedCity, syncHighlightPin);
 
 onMounted(() => {
   buildChart();

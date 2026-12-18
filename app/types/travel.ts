@@ -84,6 +84,18 @@ export interface CityVisitSummary {
   tripCount: number;
   placeCount: number;
   lastVisited: string;
+  coverPhotoUrl?: string;
+}
+
+export interface CountryCityCount {
+  iso3: string;
+  name: string;
+  cityCount: number;
+}
+
+export interface CityLocation {
+  country: string;
+  city: string;
 }
 
 export interface TravelTimelineEntry {

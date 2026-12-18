@@ -1,57 +1,88 @@
 <script setup lang="ts">
-import type { CityVisitSummary } from '~/types/travel';
+import type { CityLocation, CityVisitSummary, CountryCityCount } from '~/types/travel';
 import { formatDayShortWithYear } from '~/composables/travel';
 import { usei18n } from '~/store/i18n.store';
 import { loadRegionNames } from '~/utils/province-geo';
 
 const props = defineProps<{
   summaries: CityVisitSummary[];
+  countries: CountryCityCount[];
+  activeCountry: string | null;
+  highlightedCity?: CityLocation | null;
 }>();
 
 const emit = defineEmits<{
   'city-click': [iso3: string, cityId: string];
+  'country-pick': [iso3: string | null];
+  'city-hover': [loc: CityLocation | null];
 }>();
+
+type SortKey = 'city' | 'region' | 'days' | 'places' | 'lastVisit';
+type SortDirection = 'asc' | 'desc';
+
+interface CityRow {
+  key: string;
+  location: CityLocation;
+  summary: CityVisitSummary;
+  regionName: string;
+  lastVisitLabel: string;
+  daysBarWidth: string;
+}
+
+interface CountryGroup {
+  iso3: string;
+  name: string;
+  countLabel: string;
+  hasCoverPhotos: boolean;
+  rows: CityRow[];
+}
+
+const FIRST_SORT_DIRECTION: Record<SortKey, SortDirection> = {
+  city: 'asc',
+  region: 'asc',
+  days: 'desc',
+  places: 'desc',
+  lastVisit: 'desc',
+};
+const DAYS_BAR_MAX_PX = 120;
+const DAYS_BAR_MIN_PX = 4;
 
 const i18n = usei18n();
 const { currentLanguage } = storeToRefs(i18n);
 const { t } = i18n;
 
-const nDays = (n: number) => t('{{n}} days', { n, count: n });
 const nTrips = (n: number) => t('{{n}} trips', { n, count: n });
-const nPlaces = (n: number) => t('{{n}} places', { n, count: n });
 
-const visitStats = (summary: CityVisitSummary): string =>
-  [
-    nDays(summary.visitCount),
-    nPlaces(summary.placeCount),
-    summary.tripCount > 1 ? nTrips(summary.tripCount) : undefined,
-  ]
-    .filter(Boolean)
-    .join(' · ');
-
+const sortKey = ref<SortKey>('days');
+const sortDirection = ref<SortDirection>('desc');
 const filterQuery = ref('');
-type SortMode = 'recent' | 'visits' | 'alpha';
-const sortBy = ref<SortMode>('recent');
-const sortOptions = computed(() => [
-  { value: 'recent' as const, title: t('Most recent') },
-  { value: 'visits' as const, title: t('Most days') },
-  { value: 'alpha' as const, title: t('A–Z') },
+
+const columns = computed<{ key: SortKey; label: string; numeric: boolean }[]>(() => [
+  { key: 'city', label: t('City'), numeric: false },
+  { key: 'region', label: t('Region'), numeric: false },
+  { key: 'days', label: t('Days'), numeric: false },
+  { key: 'places', label: t('Places'), numeric: true },
+  { key: 'lastVisit', label: t('Last visit'), numeric: true },
 ]);
 
-const filteredSortedSummaries = computed<CityVisitSummary[]>(() => {
-  const q = filterQuery.value.trim().toLowerCase();
-  const filtered = q
-    ? props.summaries.filter(
-        (s) => s.city.name.toLowerCase().includes(q) || s.country.name.toLowerCase().includes(q),
-      )
-    : props.summaries;
+const sortOn = (key: SortKey) => {
+  if (sortKey.value === key) {
+    sortDirection.value = sortDirection.value === 'asc' ? 'desc' : 'asc';
+  } else {
+    sortKey.value = key;
+    sortDirection.value = FIRST_SORT_DIRECTION[key];
+  }
+};
 
-  const sorted = [...filtered];
-  if (sortBy.value === 'recent') sorted.sort((a, b) => b.lastVisited.localeCompare(a.lastVisited));
-  else if (sortBy.value === 'visits') sorted.sort((a, b) => b.visitCount - a.visitCount || a.city.name.localeCompare(b.city.name));
-  else sorted.sort((a, b) => a.city.name.localeCompare(b.city.name, currentLanguage.value));
-  return sorted;
-});
+const ariaSort = (key: SortKey) => {
+  if (sortKey.value !== key) return 'none';
+  return sortDirection.value === 'asc' ? 'ascending' : 'descending';
+};
+
+const sortArrow = (key: SortKey) => {
+  if (sortKey.value !== key) return '';
+  return sortDirection.value === 'asc' ? '↑' : '↓';
+};
 
 const regionNameMap = ref<Map<string, string>>(new Map());
 
@@ -65,69 +96,107 @@ watchEffect(async () => {
   regionNameMap.value = merged;
 });
 
-interface RegionGroup {
-  code: string;
-  name: string;
-  cities: CityVisitSummary[];
-}
+const cityKey = (loc: CityLocation) => `${loc.country}/${loc.city}`;
 
-interface CountryGroup {
-  iso3: string;
-  name: string;
-  regions: RegionGroup[];
-  hasMultipleRegions: boolean;
-}
+const compareRows: Record<SortKey, (a: CityRow, b: CityRow) => number> = {
+  city: (a, b) => a.summary.city.name.localeCompare(b.summary.city.name, currentLanguage.value),
+  region: (a, b) => a.regionName.localeCompare(b.regionName, currentLanguage.value),
+  days: (a, b) => a.summary.visitCount - b.summary.visitCount,
+  places: (a, b) => a.summary.placeCount - b.summary.placeCount,
+  lastVisit: (a, b) => a.summary.lastVisited.localeCompare(b.summary.lastVisited),
+};
+
+const sortRows = (rows: CityRow[]): CityRow[] => {
+  const sign = sortDirection.value === 'asc' ? 1 : -1;
+  const compare = compareRows[sortKey.value];
+  return [...rows].sort((a, b) => sign * compare(a, b) || compareRows.city(a, b));
+};
+
+const matchesQuery = (row: CityRow, query: string): boolean =>
+  !query ||
+  row.summary.city.name.toLowerCase().includes(query) ||
+  row.regionName.toLowerCase().includes(query);
+
+const maxDays = computed(() => Math.max(1, ...props.summaries.map((s) => s.visitCount)));
+
+const allRows = computed<CityRow[]>(() =>
+  props.summaries.map((summary) => {
+    const location = { country: summary.country.iso3, city: summary.city.id };
+    const barPx = Math.round((summary.visitCount / maxDays.value) * DAYS_BAR_MAX_PX);
+    return {
+      key: cityKey(location),
+      location,
+      summary,
+      regionName: regionNameMap.value.get(summary.city.region) ?? '',
+      lastVisitLabel: formatDayShortWithYear(summary.lastVisited, currentLanguage.value),
+      daysBarWidth: `${Math.max(DAYS_BAR_MIN_PX, barPx)}px`,
+    };
+  }),
+);
 
 const countryGroups = computed<CountryGroup[]>(() => {
-  const countryMap = new Map<string, { iso3: string; name: string; regionMap: Map<string, CityVisitSummary[]> }>();
-
-  for (const summary of filteredSortedSummaries.value) {
-    const { iso3, name } = summary.country;
-    if (!countryMap.has(iso3)) countryMap.set(iso3, { iso3, name, regionMap: new Map() });
-    const country = countryMap.get(iso3)!;
-    const regionCode = summary.city.region || '__none__';
-    if (!country.regionMap.has(regionCode)) country.regionMap.set(regionCode, []);
-    country.regionMap.get(regionCode)!.push(summary);
-  }
-
-  return [...countryMap.values()].map(({ iso3, name, regionMap }) => {
-    const regions: RegionGroup[] = [...regionMap.entries()].map(([code, cities]) => ({
-      code,
-      name: code === '__none__' ? '' : (regionNameMap.value.get(code) ?? code),
-      cities,
-    }));
-    return { iso3, name, regions, hasMultipleRegions: regions.length > 1 };
-  });
+  const query = filterQuery.value.trim().toLowerCase();
+  return props.countries
+    .map((country) => {
+      const countryRows = allRows.value.filter((row) => row.location.country === country.iso3);
+      const rows = sortRows(countryRows.filter((row) => matchesQuery(row, query)));
+      const countLabel = rows.length === countryRows.length
+        ? t('{{n}} cities', { n: rows.length, count: rows.length })
+        : t('{{n}} of {{m}} cities', { n: rows.length, m: countryRows.length });
+      return {
+        iso3: country.iso3,
+        name: country.name,
+        countLabel,
+        hasCoverPhotos: rows.some((row) => row.summary.coverPhotoUrl),
+        rows,
+      };
+    })
+    .filter((group) => group.rows.length);
 });
+
+const totalCityCount = computed(() => props.countries.reduce((sum, c) => sum + c.cityCount, 0));
+
+const highlightedKey = computed(() => (props.highlightedCity ? cityKey(props.highlightedCity) : null));
 </script>
 
 <template>
-  <div class="cities-overview">
+  <section class="cities-overview" aria-labelledby="cities-overview-title">
     <div class="cities-overview__head">
-      <h2 class="cities-overview__title">{{ $t('Visited cities') }}</h2>
-      <div class="cities-overview__filters">
-        <v-text-field
+      <h2 id="cities-overview-title" class="cities-overview__title">{{ $t('Visited cities') }}</h2>
+      <label class="cities-overview__search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input
           v-model="filterQuery"
-          density="compact"
-          variant="outlined"
-          color="on-surface"
-          prepend-inner-icon="fas fa-magnifying-glass"
+          type="search"
+          class="cities-overview__search-input"
           :placeholder="$t('Filter cities')"
-          clearable
-          hide-details
-          class="cities-overview__search"
-        />
-        <v-select
-          v-model="sortBy"
-          density="compact"
-          variant="outlined"
-          :items="sortOptions"
-          item-title="title"
-          item-value="value"
-          hide-details
-          class="cities-overview__sort"
-        />
-      </div>
+          :aria-label="$t('Filter cities')"
+        >
+      </label>
+    </div>
+
+    <div class="cities-overview__countries" role="group" :aria-label="$t('Filter by country')">
+      <button
+        type="button"
+        class="cities-overview__country"
+        :aria-pressed="activeCountry === null"
+        @click="emit('country-pick', null)"
+      >
+        {{ $t('All') }}<span class="cities-overview__country-count">{{ totalCityCount }}</span>
+      </button>
+      <button
+        v-for="country in countries"
+        :key="country.iso3"
+        type="button"
+        class="cities-overview__country"
+        :aria-pressed="activeCountry === country.iso3"
+        @click="emit('country-pick', country.iso3)"
+      >
+        {{ country.name }}<span class="cities-overview__country-count">{{ country.cityCount }}</span>
+      </button>
     </div>
 
     <p
@@ -136,52 +205,99 @@ const countryGroups = computed<CountryGroup[]>(() => {
       v-text="t('No cities match “{{q}}”.', { q: filterQuery })"
     />
 
-    <div
-      v-for="group in countryGroups"
-      :key="group.iso3"
-      class="cities-overview__group"
-    >
-      <h3 class="cities-overview__country">{{ group.name }}</h3>
+    <div v-for="group in countryGroups" :key="group.iso3" class="cities-overview__group">
+      <h3 class="cities-overview__country-heading">
+        <span>{{ group.name }}</span>
+        <span class="cities-overview__country-summary">{{ group.countLabel }}</span>
+      </h3>
 
-      <div
-        v-for="region in group.regions"
-        :key="region.code"
-        class="cities-overview__region"
-      >
-        <h4 v-if="group.hasMultipleRegions && region.name" class="cities-overview__region-name">
-          {{ region.name }}
-        </h4>
-        <ul class="cities-overview__list">
-          <li v-for="summary in region.cities" :key="`${summary.country.iso3}/${summary.city.id}`">
-            <button
-              type="button"
-              class="cities-overview__item"
-              @click="emit('city-click', summary.country.iso3, summary.city.id)"
+      <div class="cities-overview__scroll">
+        <table class="city-table">
+          <thead>
+            <tr>
+              <th
+                v-for="column in columns"
+                :key="column.key"
+                scope="col"
+                class="city-table__head"
+                :class="[`city-table__col--${column.key}`, { 'city-table__cell--numeric': column.numeric }]"
+                :aria-sort="ariaSort(column.key)"
+              >
+                <button
+                  type="button"
+                  class="city-table__sort"
+                  :class="{ 'city-table__sort--active': sortKey === column.key }"
+                  @click="sortOn(column.key)"
+                >
+                  {{ column.label }}<span aria-hidden="true">{{ sortArrow(column.key) }}</span>
+                </button>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="row in group.rows"
+              :key="row.key"
+              class="city-table__row"
+              :class="{ 'city-table__row--highlighted': row.key === highlightedKey }"
+              @mouseenter="emit('city-hover', row.location)"
+              @mouseleave="emit('city-hover', null)"
             >
-              <span class="cities-overview__city-name">{{ summary.city.name }}</span>
-              <span class="cities-overview__last-visited">
-                {{ formatDayShortWithYear(summary.lastVisited, currentLanguage) }}
-              </span>
-              <span class="cities-overview__stats">{{ visitStats(summary) }}</span>
-            </button>
-          </li>
-        </ul>
+              <th scope="row" class="city-table__city">
+                <span class="city-table__city-inner">
+                  <span v-if="group.hasCoverPhotos" class="city-table__thumb">
+                    <img
+                      v-if="row.summary.coverPhotoUrl"
+                      :src="row.summary.coverPhotoUrl"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    >
+                  </span>
+                  <button
+                    type="button"
+                    class="city-table__city-name"
+                    @click="emit('city-click', row.location.country, row.location.city)"
+                    @focus="emit('city-hover', row.location)"
+                    @blur="emit('city-hover', null)"
+                  >
+                    {{ row.summary.city.name }}
+                  </button>
+                  <span v-if="row.summary.tripCount > 1" class="city-table__trips">
+                    {{ nTrips(row.summary.tripCount) }}
+                  </span>
+                </span>
+              </th>
+              <td class="city-table__region">{{ row.regionName }}</td>
+              <td>
+                <span class="city-table__days">
+                  <span class="city-table__days-bar" :style="{ width: row.daysBarWidth }" />
+                  <span class="city-table__number">{{ row.summary.visitCount }}</span>
+                </span>
+              </td>
+              <td class="city-table__cell--numeric city-table__number">{{ row.summary.placeCount }}</td>
+              <td class="city-table__cell--numeric city-table__last-visit">{{ row.lastVisitLabel }}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
-  </div>
+  </section>
 </template>
 
 <style scoped lang="scss">
 .cities-overview {
   margin-top: rem(8);
+  display: flex;
+  flex-direction: column;
+  gap: rem(24);
 
   &__head {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: rem(12);
-    margin-bottom: rem(20);
+    gap: rem(16);
   }
 
   &__title {
@@ -190,97 +306,238 @@ const countryGroups = computed<CountryGroup[]>(() => {
     letter-spacing: -0.02em;
     font-weight: 500;
     color: $text;
-    margin: 0;
-  }
-
-  &__filters {
-    display: flex;
-    gap: rem(10);
   }
 
   &__search {
-    flex: 1 1 rem(280);
-    min-width: rem(200);
-    max-width: rem(320);
-    font-size: rem(16);
-  }
-
-  &__sort {
-    width: rem(200);
-  }
-
-  &__empty {
+    display: flex;
+    align-items: center;
+    gap: rem(10);
+    height: rem(44);
+    width: rem(280);
+    max-width: 100%;
+    padding: 0 rem(14);
+    border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+    border-radius: rem(8);
     color: $text-secondary;
-    font-size: rem(13);
-    opacity: 0.6;
-    padding: rem(24) 0;
-  }
+    transition: $transition-fast;
 
-  &__group {
-    & + & {
-      margin-top: rem(36);
+    &:focus-within {
+      border-color: $accent;
     }
   }
 
-  &__country {
-    font-size: rem(18);
-    font-weight: 500;
-    color: $text;
-    padding-bottom: rem(8);
-    border-bottom: 1px solid $border-color;
-  }
-
-  &__region-name {
-    font-size: rem(13);
-    font-weight: 500;
-    color: $text-secondary;
-    margin-top: rem(16);
-  }
-
-  &__list {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(rem(260), 1fr));
-    column-gap: rem(32);
-  }
-
-  &__item {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: baseline;
-    gap: rem(2) rem(12);
-    width: 100%;
-    padding: rem(10) 0;
-    background: none;
+  &__search-input {
+    flex: 1;
+    min-width: 0;
     border: none;
-    border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-    color: inherit;
-    text-align: left;
-    cursor: pointer;
+    outline: none;
+    background: none;
+    font: inherit;
+    font-size: rem(14);
+    color: $text;
 
-    &:hover .cities-overview__city-name {
+    &::placeholder {
+      color: $text-secondary;
+    }
+  }
+
+  &__countries {
+    display: flex;
+    flex-wrap: wrap;
+    gap: rem(8);
+  }
+
+  &__country {
+    height: rem(44);
+    padding: 0 rem(16);
+    border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+    border-radius: rem(8);
+    background: none;
+    font: inherit;
+    font-size: rem(14);
+    color: $text;
+    cursor: pointer;
+    transition: $transition-fast;
+
+    &:hover {
+      border-color: $accent;
+    }
+
+    &[aria-pressed='true'] {
+      border-color: $accent;
+      background: $translucent-accent;
       color: $accent-text;
     }
   }
 
+  &__country-count {
+    margin-left: rem(8);
+    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__empty {
+    color: $text-secondary;
+    font-size: rem(14);
+  }
+
+  &__country-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: rem(12);
+    padding-bottom: rem(10);
+    border-bottom: 1px solid $border-color;
+    font-size: rem(18);
+    font-weight: 500;
+    color: $text;
+  }
+
+  &__country-summary {
+    font-size: rem(13);
+    font-weight: 400;
+    color: $text-secondary;
+  }
+
+  &__scroll {
+    overflow-x: auto;
+  }
+}
+
+.city-table {
+  width: 100%;
+  min-width: rem(600);
+  border-collapse: separate;
+  border-spacing: 0;
+
+  th,
+  td {
+    padding: rem(10) rem(12);
+    border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+    font-size: rem(14);
+    font-weight: 400;
+    text-align: left;
+    vertical-align: middle;
+    color: $text;
+
+    &.city-table__head {
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    &.city-table__cell--numeric {
+      text-align: right;
+    }
+
+    &.city-table__region,
+    &.city-table__last-visit {
+      color: $text-secondary;
+    }
+  }
+
+  tbody tr:last-child > * {
+    border-bottom: none;
+  }
+
+  &__col--city { width: 32%; }
+  &__col--region { width: 22%; }
+  &__col--days { width: 24%; }
+  &__col--places { width: 9%; }
+  &__col--lastVisit { width: 13%; }
+
+  &__sort {
+    display: inline-flex;
+    align-items: center;
+    gap: rem(6);
+    min-height: rem(44);
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    font-size: rem(13);
+    color: $text-secondary;
+    cursor: pointer;
+
+    &--active,
+    &:hover {
+      color: $accent-text;
+    }
+  }
+
+  &__row {
+    transition: $transition-fast;
+
+    &:hover > *,
+    &--highlighted > * {
+      background: rgba(var(--v-theme-on-surface), 0.05);
+    }
+
+    &:hover .city-table__city-name,
+    &--highlighted .city-table__city-name {
+      color: $accent-text;
+    }
+  }
+
+  &__city-inner {
+    display: flex;
+    align-items: center;
+    gap: rem(12);
+    min-height: rem(36);
+  }
+
+  &__thumb {
+    flex: none;
+    width: rem(36);
+    height: rem(36);
+    border-radius: rem(6);
+    overflow: hidden;
+    background: rgb(var(--v-theme-surface-variant));
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
   &__city-name {
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
     font-size: rem(15);
     font-weight: 500;
     color: $text;
+    text-align: left;
+    cursor: pointer;
     transition: $transition-fast;
   }
 
-  &__last-visited {
+  &__trips {
     font-size: rem(12);
     color: $text-secondary;
     white-space: nowrap;
   }
 
-  &__stats {
-    grid-column: 1 / -1;
-    font-size: rem(13);
-    color: $text-secondary;
+  &__last-visit {
+    white-space: nowrap;
+  }
+
+  &__days {
+    display: flex;
+    align-items: center;
+    gap: rem(8);
+  }
+
+  &__days-bar {
+    flex: none;
+    height: rem(8);
+    border-radius: 0 rem(4) rem(4) 0;
+    background: $accent;
+  }
+
+  &__number {
     font-variant-numeric: tabular-nums;
   }
 }

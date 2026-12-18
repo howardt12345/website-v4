@@ -9,6 +9,7 @@ import type {
   TripOverviewPhoto,
   CityViewPlace,
   CityVisitSummary,
+  CountryCityCount,
 } from '~/types/travel';
 import type { PhotoItem } from '~/types/photos';
 import {
@@ -309,6 +310,9 @@ export const useTravelStore = defineStore('travel', () => {
     return { city, countryName: countryByIso3(iso3)?.name, places: activeCityPlaces.value };
   });
 
+  const preferredCoverPhoto = (current: PhotoItem | undefined, candidates: PhotoItem[]): PhotoItem | undefined =>
+    current?.featured ? current : (candidates.find((p) => p.featured) ?? current ?? candidates[0]);
+
   const visitedCitySummaries = computed<CityVisitSummary[]>(() => {
     const stats = new Map<string, {
       country: TravelCountry;
@@ -317,10 +321,12 @@ export const useTravelStore = defineStore('travel', () => {
       tripSlugs: Set<string>;
       placeKeys: Set<string>;
       lastVisited: string;
+      coverPhoto?: PhotoItem;
     }>();
 
     for (const day of days.value) {
       const tripSlugFromDay = day.stem.replace(/\/days\/[^/]+$/, '');
+      const tripPhotos = travelPhotosByPlace.value[tripSlugFromDay.split('/').at(-1) ?? ''] ?? {};
       const citiesSeenToday = new Set<string>();
 
       for (const place of visiblePlaces(day)) {
@@ -344,6 +350,7 @@ export const useTravelStore = defineStore('travel', () => {
         const entry = stats.get(cityKey)!;
 
         entry.placeKeys.add(place.id ?? place.name);
+        entry.coverPhoto = preferredCoverPhoto(entry.coverPhoto, place.id ? (tripPhotos[place.id] ?? []) : []);
 
         if (!citiesSeenToday.has(cityKey)) {
           citiesSeenToday.add(cityKey);
@@ -355,21 +362,37 @@ export const useTravelStore = defineStore('travel', () => {
     }
 
     return [...stats.values()]
-      .map(({ tripSlugs, placeKeys, ...rest }) => ({
+      .map(({ tripSlugs, placeKeys, coverPhoto, ...rest }) => ({
         ...rest,
         tripCount: tripSlugs.size,
         placeCount: placeKeys.size,
+        coverPhotoUrl: coverPhoto?.url,
       }))
       .sort((a, b) => b.visitCount - a.visitCount || a.city.name.localeCompare(b.city.name));
   });
 
+  const countryCityCounts = computed<CountryCityCount[]>(() => {
+    const counts = new Map<string, CountryCityCount>();
+    for (const { country } of visitedCitySummaries.value) {
+      const entry = counts.get(country.iso3) ?? { iso3: country.iso3, name: country.name, cityCount: 0 };
+      entry.cityCount++;
+      counts.set(country.iso3, entry);
+    }
+    return [...counts.values()].sort((a, b) => b.cityCount - a.cityCount || a.name.localeCompare(b.name));
+  });
+
   const citiesOverviewProps = computed(() => {
+    const common = { countries: countryCityCounts.value };
     if (view.value === 'world') {
-      return { summaries: visitedCitySummaries.value };
+      return { ...common, summaries: visitedCitySummaries.value, activeCountry: null };
     }
     if (view.value === 'country' && focusCountry.value && !activeCityFocus.value) {
       const iso3 = focusCountry.value.iso3;
-      return { summaries: visitedCitySummaries.value.filter((s) => s.country.iso3 === iso3) };
+      return {
+        ...common,
+        summaries: visitedCitySummaries.value.filter((s) => s.country.iso3 === iso3),
+        activeCountry: iso3,
+      };
     }
     return null;
   });
