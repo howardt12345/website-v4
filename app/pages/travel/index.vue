@@ -60,7 +60,7 @@ const pageTitle = (): string => {
   return 'Travel · Howard Tseng';
 };
 const pageDescription = (): string =>
-  focusTrip.value?.excerpt ?? 'An interactive log of countries, cities, and places — from Taiwan to Japan to Europe.';
+  focusTrip.value?.excerpt ?? 'Trips through Taiwan, Japan, and Europe, with a map of each route and photos from the places visited.';
 const pageImage = computed<string | undefined>(() => {
   const dayEntry = activeDay.value
     ? tripOverviewProps.value.days.find((d) => d.day.date === activeDay.value!.date)
@@ -146,12 +146,7 @@ watch(
         </div>
         <p class="travel-page__subtitle">{{ focusTrip.excerpt }}</p>
       </template>
-      <template v-else>
-        <h1 class="travel-page__title">{{ $t('Travel') }}</h1>
-        <p class="travel-page__subtitle">
-          {{ $t('Countries visited, cities explored, and days logged on the road.') }}
-        </p>
-      </template>
+      <h1 v-else class="travel-page__title">{{ $t('Travel') }}</h1>
     </div>
 
     <p class="sr-only">
