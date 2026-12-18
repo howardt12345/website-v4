@@ -13,10 +13,6 @@ export default defineContentConfig({
         category: z.string(),
         subcategory: z.string(),
         tags: z.array(z.string()),
-        cover: z.object({
-          hue: z.number(),
-          pattern: z.string(),
-        }),
         image: z.string().optional(),
         author: z.string().optional(),
         featured: z.boolean().optional(),

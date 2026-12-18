@@ -86,11 +86,7 @@ useSeoMeta({
         </template>
       </div>
 
-      <BlogCoverArt
-        :cover="post.cover"
-        :image="post.image"
-        class="blog-article__cover"
-      />
+      <BlogCoverArt v-if="post.image" :image="post.image" class="blog-article__cover" />
 
       <BlogToc :links="tocLinks" />
 

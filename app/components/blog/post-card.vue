@@ -14,11 +14,7 @@ const { currentLanguage } = storeToRefs(usei18n());
 
 <template>
   <NuxtLink :to="`/blog/${slugFromPath(post.path)}`" class="post-card">
-    <BlogCoverArt
-      :cover="post.cover"
-      :image="post.image"
-      class="post-card__cover"
-    />
+    <BlogCoverArt v-if="post.image" :image="post.image" class="post-card__cover" />
 
     <div class="post-card__meta">
       <span class="post-card__cat">{{ catName(post.category) }}</span>

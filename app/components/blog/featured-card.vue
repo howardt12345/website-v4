@@ -13,12 +13,12 @@ const { currentLanguage } = storeToRefs(usei18n());
 </script>
 
 <template>
-  <NuxtLink :to="`/blog/${slugFromPath(post.path)}`" class="featured-card">
-    <BlogCoverArt
-      :cover="post.cover"
-      :image="post.image"
-      class="featured-card__cover"
-    />
+  <NuxtLink
+    :to="`/blog/${slugFromPath(post.path)}`"
+    class="featured-card"
+    :class="{ 'featured-card--with-cover': post.image }"
+  >
+    <BlogCoverArt v-if="post.image" :image="post.image" class="featured-card__cover" />
 
     <div class="featured-card__body">
       <div class="featured-card__eyebrow">{{ $t('Featured') }} · {{ catName(post.category) }}</div>
@@ -45,25 +45,26 @@ const { currentLanguage } = storeToRefs(usei18n());
 <style scoped lang="scss">
 .featured-card {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
   background: rgb(var(--v-theme-surface));
   border: 1px solid $border-color;
   border-radius: rem(14);
   overflow: hidden;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 24px 60px rgba(0, 0, 0, 0.3);
   text-decoration: none;
   color: inherit;
   transition: $transition;
 
   &:hover {
     border-color: $accent;
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 32px 72px rgba(0, 0, 0, 0.38);
     text-decoration: none;
     color: inherit;
   }
 
-  @media (max-width: 960px) {
-    grid-template-columns: 1fr;
+  &--with-cover {
+    grid-template-columns: 1.15fr 1fr;
+
+    @media (max-width: 960px) {
+      grid-template-columns: 1fr;
+    }
   }
 
   &__cover {

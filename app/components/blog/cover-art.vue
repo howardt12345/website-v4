@@ -1,7 +1,6 @@
 <script setup lang="ts">
 interface Props {
-  cover: { hue: number; pattern: string };
-  image?: string;
+  image: string;
 }
 
 defineProps<Props>();
@@ -9,10 +8,7 @@ defineProps<Props>();
 
 <template>
   <div class="blog-cover-art" aria-hidden="true">
-    <template v-if="image">
-      <img :src="image" alt="" class="blog-cover-art__img" loading="lazy" decoding="async" >
-    </template>
-    <CommonPhotoPlaceholder v-else :hue="cover.hue" :pattern="cover.pattern" />
+    <img :src="image" alt="" class="blog-cover-art__img" loading="lazy" decoding="async" >
   </div>
 </template>
 

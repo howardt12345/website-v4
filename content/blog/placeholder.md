@@ -6,9 +6,6 @@ readMins: 1
 category: 'notes'
 subcategory: 'process'
 tags: ['Placeholder']
-cover:
-  hue: 200
-  pattern: 'dots'
 author: 'Howard Tseng'
 ---
 
