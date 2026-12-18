@@ -265,9 +265,6 @@ watch(
   display: flex;
   flex-direction: column;
   height: 100%;
-  border: 1px solid $border-color;
-  border-radius: rem(8);
-  background: rgb(var(--v-theme-surface));
   overflow: hidden;
 
   &--collapsed {
@@ -294,7 +291,7 @@ watch(
   align-items: center;
   justify-content: space-between;
   padding: rem(12) rem(14);
-  border-bottom: 1px solid $border-color;
+  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   flex-shrink: 0;
 }
 

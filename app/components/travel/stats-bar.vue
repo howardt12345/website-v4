@@ -82,55 +82,36 @@ const stats = computed((): StatItem[] => {
 </script>
 
 <template>
-  <div class="travel-stats">
-    <div v-for="stat in stats" :key="stat.label" class="travel-stats__item">
-      <span class="travel-stats__num">
-        {{ stat.value }}
-        <span v-if="stat.total != null" class="travel-stats__total"> / {{ stat.total }}</span>
-      </span>
-      <span class="travel-stats__label">{{ stat.label }}</span>
-    </div>
-  </div>
+  <ul class="travel-stats">
+    <li v-for="stat in stats" :key="stat.label" class="travel-stats__item">
+      <span class="travel-stats__num">{{ stat.value }}</span>
+      <span v-if="stat.total != null" class="travel-stats__total">/{{ stat.total }}</span>
+      {{ stat.label }}
+    </li>
+  </ul>
 </template>
 
 <style scoped lang="scss">
 .travel-stats {
   display: flex;
-  gap: rem(22);
   flex-wrap: wrap;
+  list-style: none;
+  padding: 0;
+  color: $text-secondary;
 
-  @media (max-width: 600px) {
-    gap: rem(14);
-  }
-
-  &__item {
-    display: flex;
-    flex-direction: column;
-    gap: rem(2);
+  &__item + &__item::before {
+    content: '·';
+    margin: 0 rem(8);
   }
 
   &__num {
-    font-size: rem(22);
-    line-height: 1;
     color: $text;
-    font-variant-numeric: tabular-nums;
     font-weight: 500;
-
-    @media (max-width: 600px) {
-      font-size: rem(16);
-    }
+    font-variant-numeric: tabular-nums;
   }
 
   &__total {
-    font-size: rem(14);
-    font-weight: 400;
-    color: $text-secondary;
-    opacity: 0.6;
-  }
-
-  &__label {
-    font-size: rem(12);
-    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
   }
 }
 </style>

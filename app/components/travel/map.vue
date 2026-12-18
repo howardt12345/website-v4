@@ -888,10 +888,8 @@ onUnmounted(() => {
     left: rem(14);
     display: flex;
     flex-direction: column;
-    background: $background-glass;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid $border-color;
+    background: rgb(var(--v-theme-surface));
+    border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
     border-radius: rem(8);
     overflow: hidden;
 

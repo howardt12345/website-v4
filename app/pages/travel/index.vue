@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { CityLocation } from '~/types/travel';
-import { daySpan, formatTripRange, formatDayLabel } from '~/composables/travel';
+import { formatTripRange, formatDayLabel } from '~/composables/travel';
 import { usei18n } from '~/store/i18n.store';
 import { useTravelStore } from '~/store/travel.store';
 import { usePhotoItems } from '~/composables/photos';
@@ -97,21 +97,18 @@ useSeoMeta({
   },
 });
 
-const focusTripDaysLabel = computed(() => {
-  const n = focusTrip.value ? daySpan(focusTrip.value) : 0;
-  return t('{{n}} days', { n, count: n });
+const headerTitle = computed(() => {
+  if (view.value === 'trip' && focusTrip.value) return focusTrip.value.title;
+  if (view.value === 'country' && focusCountry.value) return focusCountry.value.name;
+  return t('Travel');
 });
+const headerKey = computed(() => `${view.value}/${focusTrip.value?.stem ?? ''}/${focusCountry.value?.iso3 ?? ''}`);
 
 const tripCountryPairs = computed(() =>
   (focusTrip.value?.countries ?? []).map((iso3) => ({ iso3, name: countryByIso3(iso3)?.name ?? iso3 })),
 );
 
-const { isMobile, isNarrow } = useMediaQueries();
-
-// Prerendered without a viewport, so defer the mobile swap until after hydration to keep SSR and first client render identical.
-const hydrated = ref(false);
-onMounted(() => { hydrated.value = true; });
-const mobileLayout = computed(() => hydrated.value && isMobile.value);
+const { isNarrow } = useMediaQueries();
 
 const railCollapsed = ref(false);
 watch(isNarrow, (narrow) => {
@@ -150,14 +147,25 @@ watch(
     />
 
     <div class="travel-page__header">
-      <template v-if="view === 'trip' && focusTrip">
-        <h1 class="travel-page__title">{{ focusTrip.title }}</h1>
-        <div class="travel-page__meta">
-          {{ focusTripDaysLabel }} · {{ formatTripRange(focusTrip, currentLanguage) }}
+      <Transition name="view-fade">
+        <div :key="headerKey">
+          <h1 class="travel-page__title">{{ headerTitle }}</h1>
+          <div class="travel-page__meta">
+            <span v-if="view === 'trip' && focusTrip">{{ formatTripRange(focusTrip, currentLanguage) }}</span>
+            <TravelStatsBar v-bind="statsBarProps" />
+          </div>
+          <template v-if="view === 'trip' && focusTrip">
+            <p class="travel-page__subtitle">{{ focusTrip.excerpt }}</p>
+            <NuxtLink
+              v-if="focusTrip.blogSlug"
+              :to="`/blog/${focusTrip.blogSlug}`"
+              class="travel-page__writeup"
+            >
+              {{ $t('Read trip writeup') }} →
+            </NuxtLink>
+          </template>
         </div>
-        <p class="travel-page__subtitle">{{ focusTrip.excerpt }}</p>
-      </template>
-      <h1 v-else class="travel-page__title">{{ $t('Travel') }}</h1>
+      </Transition>
     </div>
 
     <p class="sr-only">
@@ -189,19 +197,6 @@ watch(
           </template>
         </ClientOnly>
 
-        <div v-if="!mobileLayout" class="travel-stage__overlay">
-          <TravelStatsBar v-bind="statsBarProps" />
-          <v-btn
-            v-if="view === 'trip' && focusTrip?.blogSlug"
-            :to="`/blog/${focusTrip.blogSlug}`"
-            variant="text"
-            size="small"
-            class="travel-stage__blog-link"
-          >
-            {{ $t('Read trip writeup') }} →
-          </v-btn>
-        </div>
-
         <v-btn-toggle
           v-model="mapMode"
           class="travel-stage__controls"
@@ -214,18 +209,6 @@ watch(
         </v-btn-toggle>
       </div>
 
-      <TravelStatsBar v-if="mobileLayout" v-bind="statsBarProps" class="travel-stage__stats-mobile" />
-
-      <v-btn
-        v-if="mobileLayout && view === 'trip' && focusTrip?.blogSlug"
-        :to="`/blog/${focusTrip.blogSlug}`"
-        variant="text"
-        size="small"
-        class="travel-stage__blog-link travel-stage__blog-link--mobile"
-      >
-        {{ $t('Read trip writeup') }} →
-      </v-btn>
-
       <TravelSideRail
         v-bind="railProps"
         v-model:collapsed="railCollapsed"
@@ -235,29 +218,35 @@ watch(
     </div>
 
     <div v-if="!loadError && !photosError" ref="contentRef" class="travel-page__content" tabindex="-1">
-      <TravelDayView
-        v-if="dayViewProps"
-        v-bind="dayViewProps"
-        @update:active-place="pickStop"
-        @city-click="handleCityClick"
-      />
-      <TravelTripOverview
-        v-else-if="view === 'trip' && focusTrip"
-        v-bind="tripOverviewProps"
-        @pick-day="pickDay"
-      />
-      <TravelCityView
-        v-else-if="cityViewProps"
-        v-bind="cityViewProps"
-      />
-      <TravelCitiesOverview
-        v-else-if="citiesOverviewProps"
-        v-bind="citiesOverviewProps"
-        :highlighted-city="hoveredCity"
-        @city-click="navCity"
-        @country-pick="pickCountryFilter"
-        @city-hover="hoveredCity = $event"
-      />
+      <Transition name="view-fade">
+        <TravelDayView
+          v-if="dayViewProps"
+          :key="`day/${dayViewProps.day.date}`"
+          v-bind="dayViewProps"
+          @update:active-place="pickStop"
+          @city-click="handleCityClick"
+        />
+        <TravelTripOverview
+          v-else-if="view === 'trip' && focusTrip"
+          :key="`trip/${focusTrip.stem}`"
+          v-bind="tripOverviewProps"
+          @pick-day="pickDay"
+        />
+        <TravelCityView
+          v-else-if="cityViewProps"
+          :key="`city/${cityViewProps.city.id}`"
+          v-bind="cityViewProps"
+        />
+        <TravelCitiesOverview
+          v-else-if="citiesOverviewProps"
+          key="cities"
+          v-bind="citiesOverviewProps"
+          :highlighted-city="hoveredCity"
+          @city-click="navCity"
+          @country-pick="pickCountryFilter"
+          @city-hover="hoveredCity = $event"
+        />
+      </Transition>
     </div>
   </div>
 </template>
@@ -279,6 +268,7 @@ watch(
   padding-top: rem(20);
 
   &__header {
+    position: relative;
     margin-bottom: rem(24);
   }
 
@@ -292,9 +282,17 @@ watch(
   }
 
   &__meta {
-    font-size: rem(14);
-    color: $text-secondary;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
     margin-top: rem(12);
+    font-size: rem(15);
+    color: $text-secondary;
+
+    > * + *::before {
+      content: '·';
+      margin: 0 rem(8);
+    }
   }
 
   &__subtitle {
@@ -305,13 +303,41 @@ watch(
     margin-bottom: 0;
   }
 
+  &__writeup {
+    display: inline-block;
+    margin-top: rem(8);
+    font-size: rem(14);
+    color: $accent-text;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
   &__content {
+    position: relative;
     outline: none;
   }
 
   &__error {
     margin-bottom: rem(32);
   }
+}
+
+.view-fade-enter-active,
+.view-fade-leave-active {
+  transition: opacity 0.18s ease;
+}
+
+.view-fade-leave-active {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.view-fade-enter-from,
+.view-fade-leave-to {
+  opacity: 0;
 }
 
 .travel-stage {
@@ -338,7 +364,6 @@ watch(
   height: 100%;
   border-radius: rem(8);
   overflow: hidden;
-  border: 1px solid $border-color;
   background: rgb(var(--v-theme-surface));
 
   @media (max-width: 960px) {
@@ -356,52 +381,13 @@ watch(
   }
 }
 
-.travel-stage__overlay {
-  position: absolute;
-  bottom: rem(20);
-  right: rem(20);
-  display: flex;
-  flex-direction: column;
-  gap: rem(10);
-  background: $background-glass;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid $border-color;
-  border-radius: rem(14);
-  padding: rem(14) rem(18);
-  pointer-events: none;
-
-  > * {
-    pointer-events: auto;
-  }
-}
-
-.travel-stage__stats-mobile {
-  padding: rem(4) rem(2);
-}
-
 .travel-stage__controls {
   position: absolute;
   top: rem(14);
   right: rem(14);
-  background: $background-glass;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid $border-color;
+  background: rgb(var(--v-theme-surface));
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: rem(8);
   overflow: hidden;
-}
-
-.travel-stage__blog-link {
-  color: $accent-text;
-  letter-spacing: normal;
-  text-transform: none;
-  font-size: rem(13);
-  align-self: flex-start;
-  padding-left: 0;
-
-  &--mobile {
-    justify-self: start;
-  }
 }
 </style>
