@@ -167,5 +167,6 @@
   "Hold {{key}} and scroll to zoom": "Hold {{key}} and scroll to zoom",
   "Present": "Present",
   "{{n}} of {{m}} posts_one": "{{n}} of {{m}} post",
-  "{{n}} of {{m}} posts_other": "{{n}} of {{m}} posts"
+  "{{n}} of {{m}} posts_other": "{{n}} of {{m}} posts",
+  "{{n}} cities_other": "{{n}} cities"
 }
