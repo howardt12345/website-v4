@@ -32,11 +32,9 @@ defineEmits<{ pick: [index: number] }>();
     </template>
 
     <v-list-item-title class="place-item__name">{{ place.name }}</v-list-item-title>
-    <v-list-item-subtitle
-      v-if="photoCount > 0"
-      class="place-item__count"
-      v-text="$t('{{n}} photos', { n: photoCount, count: photoCount })"
-    />
+    <v-list-item-subtitle v-if="photoCount > 0" class="place-item__count">
+      <span v-text="$t('{{n}} photos', { n: photoCount, count: photoCount })" />
+    </v-list-item-subtitle>
   </v-list-item>
 </template>
 
