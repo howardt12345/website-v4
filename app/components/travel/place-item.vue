@@ -32,22 +32,16 @@ defineEmits<{ pick: [index: number] }>();
     </template>
 
     <v-list-item-title class="place-item__name">{{ place.name }}</v-list-item-title>
-
-    <template v-if="photoCount > 0" #append>
-      <span class="place-item__count" v-text="$t('{{n}} photos', { n: photoCount, count: photoCount })" />
-    </template>
+    <v-list-item-subtitle
+      v-if="photoCount > 0"
+      class="place-item__count"
+      v-text="$t('{{n}} photos', { n: photoCount, count: photoCount })"
+    />
   </v-list-item>
 </template>
 
 <style scoped lang="scss">
 .place-item {
-  border: 1px solid $border-color;
-  margin-bottom: rem(4);
-
-  &.v-list-item--active {
-    border-color: $accent;
-  }
-
   &__num {
     font-size: rem(11);
     font-weight: 600;
@@ -56,11 +50,11 @@ defineEmits<{ pick: [index: number] }>();
 
   &__name {
     font-size: rem(14);
+    white-space: normal;
   }
 
   &__count {
-    font-size: rem(11);
-    color: $text-secondary;
+    font-size: rem(12);
   }
 }
 </style>

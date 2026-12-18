@@ -44,6 +44,14 @@ export const formatDayShort = (date: string, locale: string): string =>
     timeZone: 'UTC',
   });
 
+export const formatDayShortWithYear = (date: string, locale: string): string =>
+  new Date(date).toLocaleDateString(locale, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+
 // A day can span more than one country (border-crossing days); `day.countries[0]`
 // is the day's primary/starting country and the default for places that don't say otherwise.
 export const placeCountry = (day: TravelDay, place: TravelPlace): string =>

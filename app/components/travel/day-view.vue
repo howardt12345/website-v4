@@ -194,7 +194,7 @@ const photosForPlace = (place: TravelPlace): PhotoItem[] => {
   &__places {
     display: flex;
     flex-direction: column;
-    gap: rem(8);
+    gap: rem(2);
   }
 
   &__sections {

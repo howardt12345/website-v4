@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { CityVisitSummary } from '~/types/travel';
-import { formatDayShort } from '~/composables/travel';
+import { formatDayShortWithYear } from '~/composables/travel';
 import { usei18n } from '~/store/i18n.store';
 import { loadRegionNames } from '~/utils/province-geo';
 
@@ -19,6 +19,15 @@ const { t } = i18n;
 const nDays = (n: number) => t('{{n}} days', { n, count: n });
 const nTrips = (n: number) => t('{{n}} trips', { n, count: n });
 const nPlaces = (n: number) => t('{{n}} places', { n, count: n });
+
+const visitStats = (summary: CityVisitSummary): string =>
+  [
+    nDays(summary.visitCount),
+    nPlaces(summary.placeCount),
+    summary.tripCount > 1 ? nTrips(summary.tripCount) : undefined,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
 const filterQuery = ref('');
 type SortMode = 'recent' | 'visits' | 'alpha';
@@ -95,7 +104,7 @@ const countryGroups = computed<CountryGroup[]>(() => {
 <template>
   <div class="cities-overview">
     <div class="cities-overview__head">
-      <div class="cities-overview__eyebrow">{{ $t('Visited Cities') }}</div>
+      <h2 class="cities-overview__title">{{ $t('Visited cities') }}</h2>
       <div class="cities-overview__filters">
         <v-text-field
           v-model="filterQuery"
@@ -132,61 +141,31 @@ const countryGroups = computed<CountryGroup[]>(() => {
       :key="group.iso3"
       class="cities-overview__group"
     >
-      <div class="cities-overview__group-header">
-        <span class="cities-overview__group-label">{{ group.name }}</span>
-      </div>
+      <h3 class="cities-overview__country">{{ group.name }}</h3>
 
-      <template v-if="group.hasMultipleRegions">
-        <div
-          v-for="region in group.regions"
-          :key="region.code"
-          class="cities-overview__region"
-        >
-          <div v-if="region.name" class="cities-overview__region-header">
-            <span class="cities-overview__region-label">{{ region.name }}</span>
-          </div>
-          <div class="cities-overview__grid">
+      <div
+        v-for="region in group.regions"
+        :key="region.code"
+        class="cities-overview__region"
+      >
+        <h4 v-if="group.hasMultipleRegions && region.name" class="cities-overview__region-name">
+          {{ region.name }}
+        </h4>
+        <ul class="cities-overview__list">
+          <li v-for="summary in region.cities" :key="`${summary.country.iso3}/${summary.city.id}`">
             <button
-              v-for="summary in region.cities"
-              :key="`${summary.country.iso3}/${summary.city.id}`"
+              type="button"
               class="cities-overview__item"
               @click="emit('city-click', summary.country.iso3, summary.city.id)"
             >
               <span class="cities-overview__city-name">{{ summary.city.name }}</span>
-              <span class="cities-overview__stats">
-                {{ nDays(summary.visitCount) }}
-                <span class="cities-overview__stats-sep">·</span>
-                {{ nPlaces(summary.placeCount) }}
-                <span class="cities-overview__stats-sep">·</span>
-                {{ nTrips(summary.tripCount) }}
-              </span>
               <span class="cities-overview__last-visited">
-                {{ formatDayShort(summary.lastVisited, currentLanguage) }}
+                {{ formatDayShortWithYear(summary.lastVisited, currentLanguage) }}
               </span>
+              <span class="cities-overview__stats">{{ visitStats(summary) }}</span>
             </button>
-          </div>
-        </div>
-      </template>
-
-      <div v-else class="cities-overview__grid">
-        <button
-          v-for="summary in group.regions[0]?.cities"
-          :key="`${summary.country.iso3}/${summary.city.id}`"
-          class="cities-overview__item"
-          @click="emit('city-click', summary.country.iso3, summary.city.id)"
-        >
-          <span class="cities-overview__city-name">{{ summary.city.name }}</span>
-          <span class="cities-overview__stats">
-            {{ nDays(summary.visitCount) }}
-            <span class="cities-overview__stats-sep">·</span>
-            {{ nPlaces(summary.placeCount) }}
-            <span class="cities-overview__stats-sep">·</span>
-            {{ nTrips(summary.tripCount) }}
-          </span>
-          <span class="cities-overview__last-visited">
-            {{ formatDayShort(summary.lastVisited, currentLanguage) }}
-          </span>
-        </button>
+          </li>
+        </ul>
       </div>
     </div>
   </div>
@@ -205,13 +184,13 @@ const countryGroups = computed<CountryGroup[]>(() => {
     margin-bottom: rem(20);
   }
 
-  &__eyebrow {
-    font-size: rem(11);
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    color: $text-secondary;
-    font-weight: 600;
-    opacity: 0.7;
+  &__title {
+    font-size: rem(28);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+    color: $text;
+    margin: 0;
   }
 
   &__filters {
@@ -239,93 +218,49 @@ const countryGroups = computed<CountryGroup[]>(() => {
 
   &__group {
     & + & {
-      margin-top: rem(32);
+      margin-top: rem(36);
     }
   }
 
-  &__group-header {
-    display: flex;
-    align-items: center;
-    gap: rem(10);
-    margin-bottom: rem(14);
-
-    &::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: $border-color;
-    }
+  &__country {
+    font-size: rem(18);
+    font-weight: 500;
+    color: $text;
+    padding-bottom: rem(8);
+    border-bottom: 1px solid $border-color;
   }
 
-  &__group-label {
-    font-size: rem(11);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
+  &__region-name {
+    font-size: rem(13);
+    font-weight: 500;
     color: $text-secondary;
-    opacity: 0.65;
-    white-space: nowrap;
+    margin-top: rem(16);
   }
 
-  &__region {
-    & + & {
-      margin-top: rem(20);
-    }
-  }
-
-  &__region-header {
-    display: flex;
-    align-items: center;
-    gap: rem(8);
-    margin-bottom: rem(10);
-
-    &::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: $border-color;
-      opacity: 0.5;
-    }
-  }
-
-  &__region-label {
-    font-size: rem(10);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: $text-secondary;
-    opacity: 0.5;
-    white-space: nowrap;
-  }
-
-  &__grid {
+  &__list {
+    list-style: none;
+    padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(rem(220), 1fr));
-    gap: rem(12);
-
-    @media (max-width: 600px) {
-      grid-template-columns: repeat(auto-fill, minmax(rem(160), 1fr));
-    }
+    grid-template-columns: repeat(auto-fill, minmax(rem(260), 1fr));
+    column-gap: rem(32);
   }
 
   &__item {
-    display: flex;
-    flex-direction: column;
-    gap: rem(4);
-    padding: rem(18) rem(20);
-    background: rgb(var(--v-theme-surface));
-    border: 1px solid $border-color;
-    border-radius: rem(8);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: rem(2) rem(12);
+    width: 100%;
+    padding: rem(10) 0;
+    background: none;
+    border: none;
+    border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+    color: inherit;
     text-align: left;
     cursor: pointer;
-    transition: $transition-fast;
 
-    &:hover {
-      border-color: $accent;
-
-      .cities-overview__city-name {
-        color: $accent-text;
-      }
+    &:hover .cities-overview__city-name {
+      color: $accent-text;
     }
   }
 
@@ -333,31 +268,20 @@ const countryGroups = computed<CountryGroup[]>(() => {
     font-size: rem(15);
     font-weight: 500;
     color: $text;
-    line-height: 1.2;
     transition: $transition-fast;
   }
 
-  &__stats {
-    margin-top: rem(8);
-    font-size: rem(13);
-    font-variant-numeric: tabular-nums;
-    color: $text;
-    font-weight: 500;
-    line-height: 1;
-  }
-
-  &__stats-sep {
-    color: $text-secondary;
-    opacity: 0.5;
-    margin: 0 rem(3);
-  }
-
   &__last-visited {
-    font-size: rem(10);
+    font-size: rem(12);
     color: $text-secondary;
-    opacity: 0.55;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  &__stats {
+    grid-column: 1 / -1;
+    font-size: rem(13);
+    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
   }
 }
 </style>
