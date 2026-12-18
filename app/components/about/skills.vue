@@ -42,14 +42,7 @@ const languageLevel = (value: number) => {
         <h2 class="skills-title">{{ $t('Languages') }}</h2>
         <div v-for="{ name, value } in languages" :key="name" class="language-item">
           <span class="language-item__text">{{ name }}</span>
-          <v-progress-linear
-            class="language-item__bar"
-            :model-value="value * 20"
-            color="primary"
-            bg-color="gray"
-            rounded
-            :aria-label="$t('{{name}} proficiency: {{level}}', { name, level: languageLevel(value) })"
-          />
+          <span class="language-item__level">{{ languageLevel(value) }}</span>
         </div>
       </div>
     </div>
@@ -89,8 +82,10 @@ const languageLevel = (value: number) => {
     font-size: rem(16);
   }
 
-  &__bar {
+  &__level {
     align-self: center;
+    font-size: rem(16);
+    color: $text-secondary;
   }
 }
 </style>
