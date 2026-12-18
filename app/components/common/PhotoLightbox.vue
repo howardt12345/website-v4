@@ -193,12 +193,8 @@ onUnmounted(() => {
   }
 
   &__label {
-    font-size: rem(11);
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
+    font-size: rem(12);
     color: $text-secondary;
-    font-weight: 600;
-    opacity: 0.65;
     margin: 0;
   }
 

@@ -239,10 +239,10 @@ watch(
                     @click="emit('pick-trip', tripSlug(item.trip))"
                   >
                     <div class="rail-trip">
-                      <span class="rail-trip__countries">
+                      <span class="rail-trip__title">{{ item.trip.title }}</span>
+                      <span class="rail-trip__meta">
                         {{ tripCountryNames(item.trip, countryByIso3).join(' · ') }}
                       </span>
-                      <span class="rail-trip__title">{{ item.trip.title }}</span>
                       <span class="rail-trip__meta">
                         {{ formatTripRange(item.trip, currentLanguage) }} · {{ nDays(daySpan(item.trip)) }}
                         <template v-if="photoCountForTrip(item.trip)"> · {{ nPhotos(photoCountForTrip(item.trip)) }}</template>
@@ -299,12 +299,9 @@ watch(
 }
 
 .side-rail__label {
-  font-size: rem(11);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: $text-secondary;
-  opacity: 0.7;
+  font-size: rem(13);
+  font-weight: 500;
+  color: $text;
 }
 
 .side-rail__collapse-btn,
@@ -345,12 +342,9 @@ watch(
 
 .side-rail__collapsed-label {
   writing-mode: vertical-lr;
-  font-size: rem(12);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
+  font-size: rem(13);
+  font-weight: 500;
   color: $text-secondary;
-  opacity: 0.5;
   margin-top: rem(12);
   user-select: none;
 }
@@ -430,13 +424,10 @@ watch(
 
 .rail-year {
   display: block;
-  font-size: rem(11);
+  font-size: rem(12);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
   color: $text-secondary;
   padding: rem(4) 0 rem(2);
-  opacity: 0.55;
 }
 
 .rail-trip-item {
@@ -450,14 +441,6 @@ watch(
   flex-direction: column;
   gap: rem(2);
   padding-bottom: rem(4);
-
-  &__countries {
-    font-size: rem(10);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: $accent-text;
-  }
 
   &__title {
     font-size: rem(13);
@@ -492,12 +475,8 @@ watch(
   padding-bottom: rem(4);
 
   &__date {
-    font-size: rem(10);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+    font-size: rem(11);
     color: $text-secondary;
-    opacity: 0.6;
     transition: $transition-fast;
   }
 
@@ -526,12 +505,9 @@ watch(
 .rail-strip__year {
   flex-shrink: 0;
   align-self: center;
-  font-size: rem(11);
+  font-size: rem(12);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
   color: $text-secondary;
-  opacity: 0.55;
   padding: 0 rem(4);
 }
 
@@ -562,12 +538,8 @@ watch(
 }
 
 .rail-strip__line1 {
-  font-size: rem(10);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: rem(11);
   color: $text-secondary;
-  opacity: 0.7;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

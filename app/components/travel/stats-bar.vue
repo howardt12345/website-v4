@@ -129,15 +129,8 @@ const stats = computed((): StatItem[] => {
   }
 
   &__label {
-    font-size: rem(10);
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
+    font-size: rem(12);
     color: $text-secondary;
-    opacity: 0.7;
-
-    @media (max-width: 600px) {
-      font-size: rem(12);
-    }
   }
 }
 </style>

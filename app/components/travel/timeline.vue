@@ -193,12 +193,8 @@ function openLightbox(entryIdx: number, photoIdx: number) {
 }
 
 .timeline-entry__eyebrow {
-  font-size: rem(11);
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
+  font-size: rem(12);
   color: $text-secondary;
-  font-weight: 600;
-  opacity: 0.7;
 }
 
 .timeline-entry__title {
@@ -218,11 +214,8 @@ function openLightbox(entryIdx: number, photoIdx: number) {
 
 .timeline-entry__count {
   margin-left: auto;
-  font-size: rem(11);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font-size: rem(12);
   color: $text-secondary;
-  opacity: 0.6;
   white-space: nowrap;
 }
 
@@ -235,11 +228,8 @@ function openLightbox(entryIdx: number, photoIdx: number) {
 }
 
 .timeline-entry__also-label {
-  font-size: rem(10);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  font-size: rem(13);
   color: $text-secondary;
-  opacity: 0.5;
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -250,19 +240,18 @@ function openLightbox(entryIdx: number, photoIdx: number) {
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: rem(6);
 }
 
 .timeline-entry__place {
-  font-size: rem(11);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: $text-secondary;
-  opacity: 0.65;
-  padding: rem(4) rem(10);
-  border: 1px solid $border-color;
-  border-radius: rem(20);
+  font-size: rem(13);
+  color: $text;
   white-space: nowrap;
+
+  & + &::before {
+    content: '·';
+    margin: 0 rem(8);
+    color: $text-secondary;
+  }
 }
 
 .timeline-entry__photos {
@@ -308,11 +297,8 @@ function openLightbox(entryIdx: number, photoIdx: number) {
   }
 
   &__caption {
-    font-size: rem(10);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    font-size: rem(12);
     color: $text-secondary;
-    opacity: 0.65;
     margin-top: rem(5);
   }
 }
