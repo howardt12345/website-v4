@@ -40,7 +40,7 @@ const stats = computed((): StatItem[] => {
       toStatItem(countries.value.length, 'countries'),
       toStatItem(countries.value.reduce((sum, c) => sum + c.cities.length, 0), 'cities'),
       toStatItem(props.trips.length, 'trips'),
-      toStatItem(props.trips.reduce((sum, trip) => sum + daySpan(trip), 0), 'days traveled'),
+      toStatItem(props.trips.reduce((sum, trip) => sum + daySpan(trip), 0), 'days'),
     ];
   }
 
@@ -54,7 +54,7 @@ const stats = computed((): StatItem[] => {
     items.push(
       toStatItem(props.country.cities.length, 'cities'),
       toStatItem(countryTrips.length, 'trips'),
-      toStatItem(props.countryDayCount ?? 0, 'days logged'),
+      toStatItem(props.countryDayCount ?? 0, 'days'),
     );
     return items;
   }

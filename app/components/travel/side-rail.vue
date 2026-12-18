@@ -189,7 +189,7 @@ watch(
                     <span class="rail-day__date">{{ $t('Overview') }}</span>
                     <span class="rail-day__city">{{ $t('Full trip') }}</span>
                     <span class="rail-day__meta">
-                      {{ nDays(tripDays.length) }}
+                      {{ nDays(daySpan(focusTrip)) }}
                       <template v-if="tripTotalPhotoCount"> · {{ nPhotos(tripTotalPhotoCount) }}</template>
                     </span>
                   </div>
