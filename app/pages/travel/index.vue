@@ -60,7 +60,7 @@ const pageTitle = (): string => {
   return 'Travel · Howard Tseng';
 };
 const pageDescription = (): string =>
-  focusTrip.value?.excerpt ?? 'Trips through Taiwan, Japan, and Europe, with a map of each route and photos from the places visited.';
+  focusTrip.value?.excerpt ?? 'An interactive log of countries, cities, and places visited.';
 const pageImage = computed<string | undefined>(() => {
   const dayEntry = activeDay.value
     ? tripOverviewProps.value.days.find((d) => d.day.date === activeDay.value!.date)
