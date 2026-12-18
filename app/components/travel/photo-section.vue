@@ -38,10 +38,7 @@ function openLightbox(index: number) {
 <template>
   <div class="photo-section">
     <div class="photo-section__head">
-      <div>
-        <div class="photo-section__eyebrow" v-text="$t('Stop {{n}} of {{m}}', { n: placeIndex + 1, m: totalPlaces })" />
-        <div class="photo-section__name">{{ place.name }}</div>
-      </div>
+      <div class="photo-section__name">{{ place.name }}</div>
       <div class="photo-section__actions">
         <v-btn
           icon
@@ -110,16 +107,6 @@ function openLightbox(index: number) {
     justify-content: space-between;
     align-items: baseline;
     margin-bottom: rem(14);
-  }
-
-  &__eyebrow {
-    font-size: rem(11);
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    color: $text-secondary;
-    font-weight: 600;
-    opacity: 0.7;
-    margin-bottom: rem(4);
   }
 
   &__name {

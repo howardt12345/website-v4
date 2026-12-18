@@ -38,7 +38,6 @@ const timelineEntries = computed<TravelTimelineEntry[]>(() => {
 <template>
   <div class="city-view">
     <div class="city-view__head">
-      <div class="city-view__eyebrow">{{ $t('City') }}</div>
       <h2 class="city-view__title">
         {{ city.name }}<span v-if="countryName" class="city-view__country"> · {{ countryName }}</span>
       </h2>
@@ -57,16 +56,6 @@ const timelineEntries = computed<TravelTimelineEntry[]>(() => {
 
   &__head {
     margin-bottom: rem(28);
-  }
-
-  &__eyebrow {
-    font-size: rem(11);
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    color: $text-secondary;
-    font-weight: 600;
-    margin-bottom: rem(6);
-    opacity: 0.7;
   }
 
   &__title {

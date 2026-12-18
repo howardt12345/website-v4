@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { tripCountryNames, daySpan, formatTripRange, formatDayLabel } from '~/composables/travel';
+import { daySpan, formatTripRange, formatDayLabel } from '~/composables/travel';
 import { usei18n } from '~/store/i18n.store';
 import { useTravelStore } from '~/store/travel.store';
 import { usePhotoItems } from '~/composables/photos';
@@ -141,10 +141,8 @@ watch(
     <div class="travel-page__header">
       <template v-if="view === 'trip' && focusTrip">
         <h1 class="travel-page__title">{{ focusTrip.title }}</h1>
-        <div class="travel-page__eyebrow">
-          {{ tripCountryNames(focusTrip, countryByIso3).join(' → ') }}
-          · {{ focusTripDaysLabel }}
-          · {{ formatTripRange(focusTrip, currentLanguage) }}
+        <div class="travel-page__meta">
+          {{ focusTripDaysLabel }} · {{ formatTripRange(focusTrip, currentLanguage) }}
         </div>
         <p class="travel-page__subtitle">{{ focusTrip.excerpt }}</p>
       </template>
@@ -282,26 +280,10 @@ watch(
     margin: 0;
   }
 
-  &__eyebrow {
-    display: flex;
-    align-items: center;
-    gap: rem(10);
-    font-size: rem(11);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    color: $accent-text;
-    margin-top: rem(10);
-    margin-bottom: rem(10);
-
-    &::before {
-      content: '';
-      display: inline-block;
-      width: rem(22);
-      height: 1px;
-      background: $accent;
-      flex-shrink: 0;
-    }
+  &__meta {
+    font-size: rem(14);
+    color: $text-secondary;
+    margin-top: rem(12);
   }
 
   &__subtitle {

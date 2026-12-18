@@ -137,7 +137,6 @@ watch(
               :aria-current="activeDayIndex === null ? 'true' : undefined"
               @click="emit('pick-day', null)"
             >
-              <span class="rail-strip__line1">{{ $t('Overview') }}</span>
               <span class="rail-strip__line2">{{ $t('Full trip') }}</span>
             </button>
             <button
@@ -186,7 +185,6 @@ watch(
                   @click="emit('pick-day', null)"
                 >
                   <div class="rail-day">
-                    <span class="rail-day__date">{{ $t('Overview') }}</span>
                     <span class="rail-day__city">{{ $t('Full trip') }}</span>
                     <span class="rail-day__meta">
                       {{ nDays(daySpan(focusTrip)) }}

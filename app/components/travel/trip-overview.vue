@@ -53,10 +53,7 @@ const timelineEntries = computed<TravelTimelineEntry[]>(() =>
 
 <template>
   <div class="trip-overview">
-    <div class="trip-overview__head">
-      <div class="trip-overview__eyebrow">{{ $t('The whole trip') }}</div>
-      <h2 class="trip-overview__title">{{ $t('All photos') }}</h2>
-    </div>
+    <h2 class="trip-overview__title">{{ $t('All photos') }}</h2>
     <TravelTimeline :entries="timelineEntries" :empty-text="$t('No photos for this trip yet.')" />
   </div>
 </template>
@@ -66,26 +63,12 @@ const timelineEntries = computed<TravelTimelineEntry[]>(() =>
   margin-top: rem(8);
 }
 
-.trip-overview__head {
-  margin-bottom: rem(28);
-}
-
-.trip-overview__eyebrow {
-  font-size: rem(11);
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: $text-secondary;
-  font-weight: 600;
-  margin-bottom: rem(6);
-  opacity: 0.7;
-}
-
 .trip-overview__title {
   font-size: rem(28);
   line-height: 1.1;
   letter-spacing: -0.02em;
   font-weight: 500;
   color: $text;
-  margin: 0;
+  margin: 0 0 rem(28);
 }
 </style>
