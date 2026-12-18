@@ -74,7 +74,7 @@ function openLightbox(entryIdx: number, photoIdx: number) {
           <span
             v-if="entry.photos.length"
             class="timeline-entry__count"
-            v-text="$t('{{n}} photos', { n: entry.photos.length })"
+            v-text="$t('{{n}} photos', { n: entry.photos.length, count: entry.photos.length })"
           />
         </component>
 

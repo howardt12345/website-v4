@@ -38,9 +38,9 @@ const { travelPhotosByPlace, tripOverviewProps } = storeToRefs(travelStore);
 const i18n = usei18n();
 const { currentLanguage } = storeToRefs(i18n);
 const { t } = i18n;
-const nDays = (n: number) => t('{{n}} days', { n });
-const nPhotos = (n: number | undefined) => t('{{n}} photos', { n: n ?? 0 });
-const nStops = (n: number) => t('{{n}} stops', { n });
+const nDays = (n: number) => t('{{n}} days', { n, count: n });
+const nPhotos = (n = 0) => t('{{n}} photos', { n, count: n });
+const nStops = (n: number) => t('{{n}} stops', { n, count: n });
 const tripsToName = (name: string) => t('Trips to {{name}}', { name });
 
 const photoCountForTrip = (trip: TravelTrip): number => {

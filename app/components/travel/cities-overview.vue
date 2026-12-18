@@ -16,9 +16,9 @@ const i18n = usei18n();
 const { currentLanguage } = storeToRefs(i18n);
 const { t } = i18n;
 
-const nDays = (n: number) => t('{{n}} days', { n });
-const nTrips = (n: number) => t('{{n}} trips', { n });
-const nPlaces = (n: number) => t('{{n}} places', { n });
+const nDays = (n: number) => t('{{n}} days', { n, count: n });
+const nTrips = (n: number) => t('{{n}} trips', { n, count: n });
+const nPlaces = (n: number) => t('{{n}} places', { n, count: n });
 
 const filterQuery = ref('');
 type SortMode = 'recent' | 'visits' | 'alpha';

@@ -86,6 +86,11 @@ useSeoMeta({
   },
 });
 
+const focusTripDaysLabel = computed(() => {
+  const n = focusTrip.value ? daySpan(focusTrip.value) : 0;
+  return t('{{n}} days', { n, count: n });
+});
+
 const tripCountryPairs = computed(() =>
   (focusTrip.value?.countries ?? []).map((iso3) => ({ iso3, name: countryByIso3(iso3)?.name ?? iso3 })),
 );
@@ -138,7 +143,7 @@ watch(
         <h1 class="travel-page__title">{{ focusTrip.title }}</h1>
         <div class="travel-page__eyebrow">
           {{ tripCountryNames(focusTrip, countryByIso3).join(' → ') }}
-          · {{ daySpan(focusTrip) }} {{ $t('days') }}
+          · {{ focusTripDaysLabel }}
           · {{ formatTripRange(focusTrip, currentLanguage) }}
         </div>
         <p class="travel-page__subtitle">{{ focusTrip.excerpt }}</p>

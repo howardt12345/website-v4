@@ -28,13 +28,19 @@ const props = defineProps<Props>();
 const { countries } = storeToRefs(useTravelStore());
 const { t } = usei18n();
 
+const toStatItem = (value: number, labelKey: string, total?: number): StatItem => ({
+  value,
+  total,
+  label: t(labelKey, { count: total ?? value }),
+});
+
 const stats = computed((): StatItem[] => {
   if (props.view === 'world') {
     return [
-      { value: countries.value.length, total: WORLD_COUNTRY_TOTAL, label: t('countries') },
-      { value: countries.value.reduce((sum, c) => sum + c.cities.length, 0), label: t('cities') },
-      { value: props.trips.length, label: t('trips') },
-      { value: props.trips.reduce((sum, trip) => sum + daySpan(trip), 0), label: t('days traveled') },
+      toStatItem(countries.value.length, 'countries', WORLD_COUNTRY_TOTAL),
+      toStatItem(countries.value.reduce((sum, c) => sum + c.cities.length, 0), 'cities'),
+      toStatItem(props.trips.length, 'trips'),
+      toStatItem(props.trips.reduce((sum, trip) => sum + daySpan(trip), 0), 'days traveled'),
     ];
   }
 
@@ -43,16 +49,12 @@ const stats = computed((): StatItem[] => {
     const subdivisionMeta = COUNTRY_SUBDIVISION_META[props.country.iso3];
     const items: StatItem[] = [];
     if (subdivisionMeta && props.country.regions.length > 0) {
-      items.push({
-        value: props.country.regions.length,
-        total: subdivisionMeta.total,
-        label: t(subdivisionMeta.label),
-      });
+      items.push(toStatItem(props.country.regions.length, subdivisionMeta.label, subdivisionMeta.total));
     }
     items.push(
-      { value: props.country.cities.length, label: t('cities') },
-      { value: countryTrips.length, label: t('trips') },
-      { value: props.countryDayCount ?? 0, label: t('days logged') },
+      toStatItem(props.country.cities.length, 'cities'),
+      toStatItem(countryTrips.length, 'trips'),
+      toStatItem(props.countryDayCount ?? 0, 'days logged'),
     );
     return items;
   }
@@ -60,17 +62,17 @@ const stats = computed((): StatItem[] => {
   if (props.view === 'trip' && props.trip) {
     const items: StatItem[] = [];
     if (props.multiCountry) {
-      items.push({ value: props.trip.countries.length, label: t('countries') });
+      items.push(toStatItem(props.trip.countries.length, 'countries'));
     } else {
       const subdivisionMeta = COUNTRY_SUBDIVISION_META[props.trip.countries[0] ?? ''];
       if (subdivisionMeta && (props.tripRegionCount ?? 0) > 0) {
-        items.push({ value: props.tripRegionCount ?? 0, label: t(subdivisionMeta.label) });
+        items.push(toStatItem(props.tripRegionCount ?? 0, subdivisionMeta.label));
       }
     }
     items.push(
-      { value: props.tripCityCount ?? 0, label: t('cities') },
-      { value: daySpan(props.trip), label: t('days') },
-      { value: props.tripPhotoCount ?? 0, label: t('photos') },
+      toStatItem(props.tripCityCount ?? 0, 'cities'),
+      toStatItem(daySpan(props.trip), 'days'),
+      toStatItem(props.tripPhotoCount ?? 0, 'photos'),
     );
     return items;
   }
