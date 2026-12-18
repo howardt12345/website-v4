@@ -4,6 +4,7 @@ import * as am5map from '@amcharts/amcharts5/map';
 import am5themes_Animated from '@amcharts/amcharts5/themes/Animated';
 import am5geodata_worldLow from '@amcharts/amcharts5-geodata/worldLow';
 import type { FeatureCollection, GeometryObject } from 'geojson';
+import { correctCanvasReadback } from '~/utils/amcharts-canvas-readback';
 import { hslToHex, vuetifyColorToHex } from '~/utils/color';
 import { loadProvinceGeo } from '~/utils/province-geo';
 import { useTheme } from '~/store/theme.store';
@@ -622,6 +623,7 @@ const buildChart = () => {
   try {
     root?.dispose();
     root = am5.Root.new(mapEl.value);
+    correctCanvasReadback(root);
     root.setThemes([am5themes_Animated.new(root)]);
     // Let vertical page-scroll pass through the map on touch until the user taps to interact.
     root.tapToActivate = true;
