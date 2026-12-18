@@ -21,7 +21,8 @@ export default defineEventHandler(async (event) => {
 
   try {
     const existing = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-    const merged = { ...existing, ...body };
+    const newKeys = Object.fromEntries(Object.entries(body).filter(([key]) => !(key in existing)));
+    const merged = { ...existing, ...newKeys };
     fs.writeFileSync(filePath, JSON.stringify(merged, null, 2), 'utf8');
     return merged;
   } catch {
